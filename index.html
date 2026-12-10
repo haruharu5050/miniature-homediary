@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家の日記</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <main class="container">
+    <header>
+      <h1>家の日記</h1>
+      <p>この家に残る、家族の記憶。</p>
+
+      <!-- 画面切り替えナビゲーション -->
+      <nav class="view-nav">
+        <button type="button" id="navHomeBtn" class="nav-btn active">家の画面</button>
+        <button type="button" id="navListBtn" class="nav-btn">思い出一覧・編集</button>
+      </nav>
+    </header>
+
+    <!-- ① 家の画面（これまでの画面） -->
+    <div id="homeView">
+      <section class="house-section">
+        <h2>わたしたちの家</h2>
+
+        <div class="house-view" id="houseView">
+          <img src="room.jpg" alt="リビングのミニチュア" class="room-image">
+
+          <button type="button" class="hotspot hotspot-table" data-furniture="テーブル" title="テーブル">テーブル</button>
+          <button type="button" class="hotspot hotspot-sofa" data-furniture="ソファ" title="ソファ">ソファ</button>
+          <button type="button" class="hotspot hotspot-tv" data-furniture="テレビ・棚" title="テレビ・棚">テレビ・棚</button>
+
+          <div class="bubble-layer" id="bubbleLayer"></div>
+        </div>
+
+        <p class="hint">家具をタップするか、「別の思い出を見る」を押してみよう。</p>
+
+        <button type="button" id="randomButton">別の思い出を見る</button>
+      </section>
+
+      <section class="memory-form">
+        <h2>思い出を記録する</h2>
+
+        <div class="form-group">
+          <label for="furnitureSelect">1. 家具を選ぶ</label>
+          <select id="furnitureSelect">
+            <option value="テーブル">テーブル</option>
+            <option value="ソファ">ソファ</option>
+            <option value="テレビ・棚">テレビ・棚</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="memoryInput">2. 思い出を書く</label>
+          <textarea id="memoryInput"
+            placeholder="この家具にまつわる思い出を書いてください..."></textarea>
+        </div>
+
+        <button type="button" id="saveButton">思い出を保存する</button>
+      </section>
+    </div>
+
+    <!-- ② 思い出一覧・編集画面（最初は非表示） -->
+    <section id="listView" class="list-section hidden">
+      <h2>記録した思い出一覧</h2>
+      <p class="hint">文章や家具を書き換えて「更新」、または「削除」ができます。</p>
+      <div id="memoryListContainer" class="memory-list"></div>
+    </section>
+
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 30px 16px;
+  background: #f5f1e9;
+  color: #514b43;
+  font-family: sans-serif;
+}
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+header h1 {
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+header p {
+  color: #898174;
+  margin: 0;
+}
+
+h2 {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.house-section {
+  text-align: center;
+}
+
+/* 画像と吹き出しを重ねる枠 */
+.house-view {
+  position: relative;
+  display: inline-block;
+  max-width: 360px;
+  margin: 0 auto;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(81, 75, 67, 0.12);
+  background: #edd5be;
+  line-height: 0;
+}
+
+.room-image {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* 家具のクリック判定エリア（透明） */
+.house-view .hotspot {
+  position: absolute;
+  z-index: 5;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  color: transparent;
+  font-size: 0;
+  cursor: pointer;
+}
+
+.house-view .hotspot:hover {
+  background: rgba(255, 253, 248, 0.25);
+}
+
+/* 画像上の家具位置 */
+.hotspot-table {
+  left: 36%;
+  top: 56%;
+  width: 22%;
+  height: 15%;
+}
+
+.hotspot-sofa {
+  left: 50%;
+  top: 47%;
+  width: 24%;
+  height: 15%;
+}
+
+.hotspot-tv {
+  left: 16%;
+  top: 28%;
+  width: 28%;
+  height: 24%;
+}
+
+/* 吹き出しが浮かぶレイヤー */
+.bubble-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  pointer-events: none;
+}
+
+/* 吹き出し本体 */
+.speech-bubble {
+  position: absolute;
+  width: 185px;
+  padding: 10px 12px;
+  background: rgba(255, 253, 248, 0.96);
+  border: 2px solid #d8c8ad;
+  border-radius: 16px;
+  color: #514b43;
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: left;
+  box-shadow: 0 6px 16px rgba(81, 75, 67, 0.16);
+  transform: translate(-50%, -100%);
+  animation: popIn 0.35s ease forwards;
+}
+
+/* 吹き出しの下向きのしっぽ */
+.speech-bubble::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -9px;
+  transform: translateX(-50%);
+  border-width: 9px 8px 0 8px;
+  border-style: solid;
+  border-color: #d8c8ad transparent transparent transparent;
+}
+
+.speech-bubble::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -7px;
+  transform: translateX(-50%);
+  z-index: 1;
+  border-width: 8px 7px 0 7px;
+  border-style: solid;
+  border-color: #fffdf8 transparent transparent transparent;
+}
+
+.bubble-tag {
+  display: inline-block;
+  margin-bottom: 4px;
+  padding: 2px 8px;
+  background: #efe5d4;
+  border-radius: 999px;
+  font-size: 10px;
+  line-height: 1.3;
+  color: #7c6d59;
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -85%) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+}
+
+.hint {
+  color: #898174;
+  font-size: 13px;
+  margin-top: 14px;
+}
+
+button {
+  padding: 11px 20px;
+  margin: 8px;
+  border: none;
+  border-radius: 8px;
+  background: #8e9b7d;
+  color: white;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+.memory-form {
+  max-width: 500px;
+  margin: 40px auto;
+  text-align: center;
+}
+
+textarea {
+  width: 100%;
+  min-height: 100px;
+  padding: 14px;
+  border: 1px solid #d8c8ad;
+  border-radius: 8px;
+  background: #fffdf8;
+  font-size: 14px;
+  resize: vertical;
+}
+
+.form-group {
+  margin-bottom: 16px;
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #514b43;
+}
+
+select {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d8c8ad;
+  border-radius: 8px;
+  background: #fffdf8;
+  color: #514b43;
+  font-size: 14px;
+  cursor: pointer;
+}
+
