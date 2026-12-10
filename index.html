@@ -1,76 +1,1486 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>家の日記</title>
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>思い出の家</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px 16px 96px;
+      background: #f5f1e9;
+      color: #514b43;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    header h1 {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #898174;
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    /* 画面切り替えタブ */
+    .view-nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      margin: 0;
+      padding: 9px 18px;
+      background: #e5dac7;
+      color: #514b43;
+      font-size: 13px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: #8e9b7d;
+      color: #ffffff;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .house-section {
+      text-align: center;
+    }
+
+    /* 画像と吹き出しを重ねる枠 */
+    .house-view {
+      position: relative;
+      display: inline-block;
+      max-width: 380px;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(81, 75, 67, 0.12);
+      background: #edd5be;
+      line-height: 0;
+    }
+
+    .room-image {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* 家具のクリック判定エリア（透明） */
+    .house-view .hotspot {
+      position: absolute;
+      z-index: 5;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: none;
+      border-radius: 10px;
+      color: transparent;
+      font-size: 0;
+      cursor: pointer;
+    }
+
+    .house-view .hotspot:hover {
+      background: rgba(255, 253, 248, 0.25);
+    }
+
+    .hotspot-table {
+      left: 36%;
+      top: 56%;
+      width: 22%;
+      height: 15%;
+    }
+
+    .hotspot-sofa {
+      left: 50%;
+      top: 47%;
+      width: 24%;
+      height: 15%;
+    }
+
+    .hotspot-tv {
+      left: 16%;
+      top: 28%;
+      width: 28%;
+      height: 24%;
+    }
+
+    /* 吹き出しが浮かぶレイヤー */
+    .bubble-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* 吹き出し本体 */
+    .speech-bubble {
+      position: absolute;
+      width: 195px;
+      padding: 10px 12px;
+      background: rgba(255, 253, 248, 0.97);
+      border: 2px solid #d8c8ad;
+      border-radius: 16px;
+      color: #514b43;
+      font-size: 12px;
+      line-height: 1.5;
+      text-align: left;
+      box-shadow: 0 6px 16px rgba(81, 75, 67, 0.16);
+      transform: translate(-50%, -100%);
+      animation: popIn 0.35s ease forwards;
+      pointer-events: auto;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -9px;
+      transform: translateX(-50%);
+      border-width: 9px 8px 0 8px;
+      border-style: solid;
+      border-color: #d8c8ad transparent transparent transparent;
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -7px;
+      transform: translateX(-50%);
+      z-index: 1;
+      border-width: 8px 7px 0 7px;
+      border-style: solid;
+      border-color: #fffdf8 transparent transparent transparent;
+    }
+
+    .bubble-tag {
+      display: inline-block;
+      margin-bottom: 4px;
+      padding: 2px 8px;
+      background: #efe5d4;
+      border-radius: 999px;
+      font-size: 10px;
+      line-height: 1.3;
+      color: #7c6d59;
+    }
+
+    .bubble-photo {
+      display: block;
+      width: 100%;
+      max-height: 84px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-top: 6px;
+      border: 1px solid #e5dac7;
+    }
+
+    @keyframes popIn {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -85%) scale(0.85);
+      }
+      100% {
+        opacity: 1;
+        transform: translate(-50%, -100%) scale(1);
+      }
+    }
+
+    .hint {
+      color: #898174;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    button {
+      padding: 11px 20px;
+      margin: 8px;
+      border: none;
+      border-radius: 12px;
+      background: #8e9b7d;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    button:hover {
+      background: #7c8a6b;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .pill-rect-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 12px 24px;
+      margin: 0;
+      border-radius: 12px;
+      background: #3d352e;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 12px rgba(61, 53, 46, 0.14);
+    }
+
+    .pill-rect-btn:hover {
+      background: #2a241f;
+    }
+
+    .pill-rect-btn--sage {
+      background: #7d8d6c;
+      box-shadow: 0 4px 12px rgba(125, 141, 108, 0.22);
+    }
+
+    .pill-rect-btn--sage:hover {
+      background: #6b7b5b;
+    }
+
+    .home-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    /* ホーム画面下部の家具ショートカットエリア */
+    .home-furniture-shortcuts {
+      max-width: 560px;
+      margin: 28px auto 0;
+      padding: 20px;
+      background: #fffdf8;
+      border: 1px solid #d8c8ad;
+      border-radius: 16px;
+      box-shadow: 0 4px 16px rgba(61, 53, 46, 0.06);
+    }
+
+    .shortcut-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .furniture-jump-btn {
+      margin: 0;
+      padding: 10px 18px;
+      border-radius: 12px;
+      background: #f4efe8;
+      color: #3d352e;
+      border: 1.5px solid #d8c8ad;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .furniture-jump-btn:hover {
+      background: #efe5d4;
+      border-color: #c4b090;
+    }
+
+    /* 添えてくださった画像のようなカード風家具スキャン画面 */
+    .scan-section {
+      max-width: 460px;
+      margin: 12px auto 0;
+      text-align: center;
+    }
+
+    .collectible-card {
+      background: #f4c96b;
+      border: 3px solid #e3b24d;
+      border-radius: 24px;
+      padding: 18px;
+      box-shadow: 0 12px 28px rgba(81, 75, 67, 0.14);
+      text-align: left;
+    }
+
+    .collectible-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 4px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      color: #5c461c;
+    }
+
+    .collectible-card-badge {
+      font-size: 12px;
+      background: #fffdf8;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1.5px solid #e3b24d;
+    }
+
+    .collectible-card-stars {
+      font-size: 14px;
+      color: #8b6318;
+    }
+
+    .collectible-window {
+      background: #fffdf8;
+      border: 3px solid #6f5b3e;
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 4 / 3;
+    }
+
+    .collectible-window img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .collectible-title-bar {
+      margin-top: 12px;
+      padding: 8px 14px;
+      background: #fffdf8;
+      border: 2px solid #6f5b3e;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .collectible-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #3d352e;
+    }
+
+    .collectible-sub {
+      font-size: 11px;
+      color: #898174;
+    }
+
+    .collectible-form-panel {
+      margin-top: 12px;
+      padding: 16px;
+      background: #fffdf8;
+      border: 2px solid #6f5b3e;
+      border-radius: 16px;
+    }
+
+    .photo-drop-box {
+      border: 2px dashed #d8c8ad;
+      border-radius: 12px;
+      padding: 12px;
+      background: #faf7f2;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .photo-drop-box:hover {
+      border-color: #8e9b7d;
+      background: #f4efe8;
+    }
+
+    .photo-preview-img {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-top: 10px;
+      border: 1px solid #e3dbd0;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 12px 14px;
+      border: 1px solid #d8c8ad;
+      border-radius: 10px;
+      background: #faf7f2;
+      font-size: 14px;
+      resize: vertical;
+    }
+
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #8e9b7d;
+      box-shadow: 0 0 0 3px rgba(142, 155, 125, 0.2);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #514b43;
+    }
+
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid #d8c8ad;
+      border-radius: 10px;
+      background: #faf7f2;
+      color: #514b43;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    /* 思い出一覧・編集エリア */
+    .list-section {
+      max-width: 600px;
+      margin: 24px auto 0;
+      text-align: center;
+    }
+
+    .memory-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .memory-card {
+      padding: 16px;
+      background: #fffdf8;
+      border: 1px solid #d8c8ad;
+      border-radius: 12px;
+      box-shadow: 0 3px 10px rgba(81, 75, 67, 0.06);
+    }
+
+    .memory-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .memory-card-label {
+      font-size: 12px;
+      font-weight: bold;
+      color: #7c6d59;
+    }
+
+    .edit-select {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .edit-textarea {
+      min-height: 76px;
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .memory-card-photo {
+      width: 100%;
+      max-height: 180px;
+      object-fit: cover;
+      border-radius: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #e3dbd0;
+    }
+
+    .memory-card-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .update-btn {
+      margin: 0;
+      padding: 8px 14px;
+      font-size: 13px;
+      background: #8e9b7d;
+    }
+
+    .delete-btn {
+      margin: 0;
+      padding: 8px 14px;
+      font-size: 13px;
+      background: #c48772;
+    }
+
+    /* 家を作る画面 */
+    .build-section {
+      max-width: 900px;
+      margin: 24px auto 0;
+      text-align: center;
+    }
+
+    .color-bar {
+      max-width: 600px;
+      margin: 16px auto 24px;
+      padding: 14px 18px;
+      background: #fffdf8;
+      border: 1px solid #d8c8ad;
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .color-chip {
+      width: 32px;
+      height: 32px;
+      margin: 0;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(81, 75, 67, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .color-chip.active {
+      transform: scale(1.12);
+      box-shadow: 0 0 0 3px #8e9b7d;
+      border-color: #ffffff;
+    }
+
+    .color-label {
+      margin: 0;
+      font-size: 12px;
+      color: #7c6d59;
+    }
+
+    .furniture-card-shadow {
+      box-shadow: 0 4px 16px rgba(61, 53, 46, 0.06);
+    }
+
+    .room-preview-box,
+    .owned-furniture-box {
+      margin-top: 32px;
+    }
+
+    .preview-stage {
+      position: relative;
+      display: inline-block;
+      max-width: 360px;
+      width: 100%;
+      margin: 10px auto 0;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 8px 24px rgba(81, 75, 67, 0.12);
+      background: #edd5be;
+      line-height: 0;
+    }
+
+    .placed-furniture-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .placed-item {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(255, 253, 248, 0.94);
+      border: 1px solid #d8c8ad;
+      box-shadow: 0 3px 8px rgba(81, 75, 67, 0.16);
+      font-size: 11px;
+      line-height: 1.2;
+      color: #514b43;
+      white-space: nowrap;
+    }
+
+    .placed-swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 1px solid rgba(81, 75, 67, 0.3);
+      flex-shrink: 0;
+    }
+
+    .owned-furniture-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      text-align: left;
+    }
+
+    .owned-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #fffdf8;
+      border: 1px solid #d8c8ad;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .owned-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .owned-swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(81, 75, 67, 0.25);
+      flex-shrink: 0;
+    }
+
+    .remove-furniture-btn {
+      margin: 0;
+      padding: 4px 8px;
+      font-size: 11px;
+      background: #c48772;
+    }
+  </style>
 </head>
 <body>
-
-  <main class="container">
+  <div class="container">
     <header>
-      <h1>家の日記</h1>
-      <p>この家に残る、家族の記憶。</p>
-
-      <!-- 画面切り替えナビゲーション -->
-      <nav class="view-nav">
-        <button type="button" id="navHomeBtn" class="nav-btn active">家の画面</button>
+      <h1>思い出の家</h1>
+      <p>家具にまつわる思い出を残そう</p>
+      <nav class="view-nav" aria-label="画面切り替え">
+        <button type="button" id="navHomeBtn" class="nav-btn active">家の吹き出し</button>
+        <button type="button" id="navBuildBtn" class="nav-btn">家を作る</button>
         <button type="button" id="navListBtn" class="nav-btn">思い出一覧・編集</button>
       </nav>
     </header>
 
-    <!-- ① 家の画面（これまでの画面） -->
-    <div id="homeView">
-      <section class="house-section">
-        <h2>わたしたちの家</h2>
+    <!-- 1. 家の吹き出し画面（ホーム） -->
+    <section id="homeView" class="house-section">
+      <div class="house-view">
+        <img src="room.jpg" alt="お部屋" class="room-image" />
+        <div id="bubbleLayer" class="bubble-layer"></div>
+        <button type="button" class="hotspot hotspot-table" data-furniture="ローテーブル">ローテーブル</button>
+        <button type="button" class="hotspot hotspot-sofa" data-furniture="ソファ">ソファ</button>
+        <button type="button" class="hotspot hotspot-tv" data-furniture="テレビ台">テレビ台</button>
+      </div>
+      <p class="hint">部屋の家具をクリックするか、下のボタンを押してください</p>
 
-        <div class="house-view" id="houseView">
-          <img src="room.jpg" alt="リビングのミニチュア" class="room-image">
+      <div class="home-actions">
+        <button type="button" id="randomButton" class="pill-rect-btn pill-rect-btn--sage">
+          思い出を見る
+        </button>
+        <button type="button" id="recordJumpBtn" class="pill-rect-btn">
+          思い出を記録する
+        </button>
+      </div>
 
-          <button type="button" class="hotspot hotspot-table" data-furniture="テーブル" title="テーブル">テーブル</button>
-          <button type="button" class="hotspot hotspot-sofa" data-furniture="ソファ" title="ソファ">ソファ</button>
-          <button type="button" class="hotspot hotspot-tv" data-furniture="テレビ・棚" title="テレビ・棚">テレビ・棚</button>
-
-          <div class="bubble-layer" id="bubbleLayer"></div>
+      <!-- ホーム画面下部の各家具へ飛べるボタン -->
+      <div class="home-furniture-shortcuts">
+        <div class="shortcut-buttons">
+          <button type="button" class="furniture-jump-btn" data-scan-key="sofa">ソファ</button>
+          <button type="button" class="furniture-jump-btn" data-scan-key="lowtable">ローテーブル</button>
+          <button type="button" class="furniture-jump-btn" data-scan-key="tv">テレビ台</button>
         </div>
-
-        <p class="hint">家具をタップするか、「別の思い出を見る」を押してみよう。</p>
-
-        <button type="button" id="randomButton">別の思い出を見る</button>
-      </section>
-
-      <section class="memory-form">
-        <h2>思い出を記録する</h2>
-
-        <div class="form-group">
-          <label for="furnitureSelect">1. 家具を選ぶ</label>
-          <select id="furnitureSelect">
-            <option value="テーブル">テーブル</option>
-            <option value="ソファ">ソファ</option>
-            <option value="テレビ・棚">テレビ・棚</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label for="memoryInput">2. 思い出を書く</label>
-          <textarea id="memoryInput"
-            placeholder="この家具にまつわる思い出を書いてください..."></textarea>
-        </div>
-
-        <button type="button" id="saveButton">思い出を保存する</button>
-      </section>
-    </div>
-
-    <!-- ② 思い出一覧・編集画面（最初は非表示） -->
-    <section id="listView" class="list-section hidden">
-      <h2>記録した思い出一覧</h2>
-      <p class="hint">文章や家具を書き換えて「更新」、または「削除」ができます。</p>
-      <div id="memoryListContainer" class="memory-list"></div>
+      </div>
     </section>
 
-  </main>
+    <!-- 2. QR読み込み／家具カード記入画面 -->
+    <section id="scanView" class="scan-section hidden">
+      <div class="collectible-card">
+        <div class="collectible-card-header">
+          <span class="collectible-card-badge">MEMORY CARD</span>
+          <span class="collectible-card-stars">★ ★ ★ ☆ ☆</span>
+        </div>
 
-  <script src="script.js"></script>
+        <div class="collectible-window">
+          <img id="scanFurnitureImg" src="sofa.jpg" alt="読み込んだ家具" />
+        </div>
+
+        <div class="collectible-title-bar">
+          <span id="scanFurnitureTitle" class="collectible-title">ソファ</span>
+          <span class="collectible-sub">QRスキャン家具</span>
+        </div>
+
+        <div class="collectible-form-panel">
+          <div class="form-group">
+            <label for="scanMemoryInput">思い出を書く</label>
+            <textarea id="scanMemoryInput" placeholder="この家具との思い出を書いてね..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="scanPhotoInput">思い出の写真を入れる</label>
+            <label for="scanPhotoInput" class="photo-drop-box">
+              <div style="font-size:13px; font-weight:600; color:#514b43;">
+                タップして写真を選ぶ
+              </div>
+              <div style="font-size:11px; color:#898174; margin-top:2px;">
+                JPG / PNG / WebP などの思い出写真を追加できます
+              </div>
+            </label>
+            <input type="file" id="scanPhotoInput" accept="image/*" class="hidden" />
+            <div id="scanPhotoPreviewWrap" class="hidden">
+              <img id="scanPhotoPreview" class="photo-preview-img" alt="思い出の写真プレビュー" />
+              <div style="text-align:right; margin-top:6px;">
+                <button type="button" id="clearScanPhotoBtn" style="margin:0; padding:4px 10px; font-size:11px; background:#c48772;">
+                  写真を外す
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:10px; justify-content:space-between; align-items:center;">
+            <button type="button" id="backToHomeFromScanBtn" style="margin:0; padding:11px 16px; background:#e5dac7; color:#514b43; font-weight:600;">
+              戻る
+            </button>
+            <button type="button" id="scanRecordSubmitBtn" class="pill-rect-btn pill-rect-btn--sage" style="flex:1;">
+              記録する
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 家を作る画面 -->
+    <section id="buildView" class="build-section hidden">
+      <h2>家具を選ぶ</h2>
+      <p class="hint">商品名の下の「ー」「＋」ボタンで数量を調整し、「家に届ける」で追加できます</p>
+
+      <div class="color-bar">
+        <div class="color-palette" role="group" aria-label="家具の色">
+          <button type="button" class="color-chip active" data-color="#e89b6c" data-color-name="テラコッタ" style="background:#e89b6c;" aria-label="テラコッタ"></button>
+          <button type="button" class="color-chip" data-color="#faf7f2" data-color-name="ミルクホワイト" style="background:#faf7f2;" aria-label="ミルクホワイト"></button>
+          <button type="button" class="color-chip" data-color="#c9b496" data-color-name="ナチュラルウッド" style="background:#c9b496;" aria-label="ナチュラルウッド"></button>
+          <button type="button" class="color-chip" data-color="#8e9b7d" data-color-name="セージグリーン" style="background:#8e9b7d;" aria-label="セージグリーン"></button>
+          <button type="button" class="color-chip" data-color="#7c96ab" data-color-name="スモーキーブルー" style="background:#7c96ab;" aria-label="スモーキーブルー"></button>
+        </div>
+        <p id="selectedColorLabel" class="color-label">選択中の色：テラコッタ</p>
+      </div>
+
+      <div id="furnitureGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-5"></div>
+
+      <div class="room-preview-box">
+        <h3>お部屋プレビュー</h3>
+        <div class="preview-stage">
+          <img src="room.jpg" alt="お部屋プレビュー" class="room-image" />
+          <div id="placedFurnitureLayer" class="placed-furniture-layer"></div>
+        </div>
+      </div>
+
+      <div class="owned-furniture-box">
+        <h3>届いた家具</h3>
+        <div id="ownedFurnitureList" class="owned-furniture-list"></div>
+      </div>
+    </section>
+
+    <!-- 4. 思い出一覧・編集画面 -->
+    <section id="listView" class="list-section hidden">
+      <h2>思い出一覧・編集</h2>
+      <p class="hint">登録した思い出の文章や家具を変更したり、削除したりできます</p>
+      <div id="memoryListContainer" class="memory-list"></div>
+    </section>
+  </div>
+
+  <!-- 家を作る画面の下部固定サマリーバー -->
+  <footer id="buildSummaryBar" class="hidden fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-[#e6dfd5] px-4 py-3 z-30">
+    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-4">
+        <div class="text-sm">
+          選択中: <span id="totalCount" class="text-lg font-bold text-[#b86b35]">0</span> 点
+        </div>
+        <div id="summaryTags" class="hidden sm:flex flex-wrap gap-1.5 text-xs text-[#6e6257]"></div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" id="resetBtn" class="m-0 px-3 py-2 rounded-xl bg-[#faf7f2] border border-[#e3dbd0] text-xs font-medium text-[#7a6f64] hover:text-[#2f2822] hover:bg-[#f4efe8]">
+          数量リセット
+        </button>
+        <button type="button" id="deliverFurnitureBtn" class="m-0 px-4 py-2 rounded-xl bg-[#3d352e] text-white text-sm font-medium hover:bg-[#2a241f] active:scale-[0.99]">
+          家に届ける
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // QRコード用3家具マスター
+    const qrFurniturePresets = {
+      sofa: {
+        key: "sofa",
+        name: "ソファ",
+        file: "sofa.jpg"
+      },
+      lowtable: {
+        key: "lowtable",
+        name: "ローテーブル",
+        file: "low table.jpg"
+      },
+      tv: {
+        key: "tv",
+        name: "テレビ台",
+        file: "TV.jpg"
+      }
+    };
+
+    const catalogItems = [
+      { id: 1, name: "ローテーブル", roomName: "ローテーブル", file: "low table.jpg", count: 0 },
+      { id: 2, name: "ソファ", roomName: "ソファ", file: "sofa.jpg", count: 0 },
+      { id: 3, name: "ライト", roomName: "照明", file: "light.jpg", count: 0 },
+      { id: 4, name: "テレビ・テレビ台", roomName: "テレビ台", file: "TV.jpg", count: 0 },
+      { id: 5, name: "冷蔵庫", roomName: "冷蔵庫", file: "fridge.jpg", count: 0 },
+      { id: 6, name: "勉強机", roomName: "勉強机", file: "desk.jpg", count: 0 },
+      { id: 7, name: "ベッド", roomName: "ベッド", file: "bed.jpg", count: 0 }
+    ];
+
+    const defaultMemories = [
+      { text: "リビングでポケモンを見ながらご飯を食べるのが一番の思い出", furniture: "ローテーブル", photo: null },
+      { text: "休日の午後はここでうたた寝していた", furniture: "ソファ", photo: null },
+      { text: "家族写真が飾ってあった棚", furniture: "テレビ台", photo: null }
+    ];
+
+    const defaultOwnedFurniture = [
+      { name: "ソファ", color: "#faf7f2", colorName: "ミルクホワイト" },
+      { name: "ローテーブル", color: "#c9b496", colorName: "ナチュラルウッド" },
+      { name: "テレビ台", color: "#c9b496", colorName: "ナチュラルウッド" }
+    ];
+
+    const furnitureCoords = {
+      "ソファ": { left: 66, top: 54 },
+      "ローテーブル": { left: 50, top: 64 },
+      "テーブル": { left: 50, top: 64 },
+      "テレビ台": { left: 30, top: 44 },
+      "照明": { left: 78, top: 48 },
+      "カーテン": { left: 72, top: 26 },
+      "絨毯": { left: 52, top: 74 },
+      "冷蔵庫": { left: 18, top: 34 },
+      "キッチンシンク": { left: 22, top: 62 },
+      "食器棚": { left: 36, top: 24 },
+      "ベッド": { left: 64, top: 68 },
+      "勉強机": { left: 42, top: 58 }
+    };
+
+    let memories = JSON.parse(localStorage.getItem("memories") || "null");
+    if (!Array.isArray(memories) || memories.length === 0) {
+      memories = [...defaultMemories];
+    }
+
+    let ownedFurniture = JSON.parse(localStorage.getItem("ownedFurniture") || "null");
+    if (!Array.isArray(ownedFurniture) || ownedFurniture.length === 0) {
+      ownedFurniture = [...defaultOwnedFurniture];
+    }
+
+    let selectedColor = "#e89b6c";
+    let selectedColorName = "テラコッタ";
+    let currentScanFurniture = qrFurniturePresets.sofa;
+    let currentScanPhotoDataUrl = null;
+
+    // 要素取得
+    const bubbleLayer = document.getElementById("bubbleLayer");
+    const hotspots = document.querySelectorAll(".hotspot");
+    const randomButton = document.getElementById("randomButton");
+    const recordJumpBtn = document.getElementById("recordJumpBtn");
+
+    const navHomeBtn = document.getElementById("navHomeBtn");
+    const navBuildBtn = document.getElementById("navBuildBtn");
+    const navListBtn = document.getElementById("navListBtn");
+
+    const homeView = document.getElementById("homeView");
+    const scanView = document.getElementById("scanView");
+    const buildView = document.getElementById("buildView");
+    const listView = document.getElementById("listView");
+    const buildSummaryBar = document.getElementById("buildSummaryBar");
+    const memoryListContainer = document.getElementById("memoryListContainer");
+
+    // スキャンカード画面要素
+    const scanFurnitureImg = document.getElementById("scanFurnitureImg");
+    const scanFurnitureTitle = document.getElementById("scanFurnitureTitle");
+    const scanMemoryInput = document.getElementById("scanMemoryInput");
+    const scanPhotoInput = document.getElementById("scanPhotoInput");
+    const scanPhotoPreviewWrap = document.getElementById("scanPhotoPreviewWrap");
+    const scanPhotoPreview = document.getElementById("scanPhotoPreview");
+    const clearScanPhotoBtn = document.getElementById("clearScanPhotoBtn");
+    const backToHomeFromScanBtn = document.getElementById("backToHomeFromScanBtn");
+    const scanRecordSubmitBtn = document.getElementById("scanRecordSubmitBtn");
+
+    // 家を作る画面要素
+    const furnitureGridEl = document.getElementById("furnitureGrid");
+    const totalCountEl = document.getElementById("totalCount");
+    const summaryTagsEl = document.getElementById("summaryTags");
+    const resetBtn = document.getElementById("resetBtn");
+    const deliverFurnitureBtn = document.getElementById("deliverFurnitureBtn");
+    const colorChips = document.querySelectorAll(".color-chip");
+    const selectedColorLabel = document.getElementById("selectedColorLabel");
+    const placedFurnitureLayer = document.getElementById("placedFurnitureLayer");
+    const ownedFurnitureList = document.getElementById("ownedFurnitureList");
+
+    function normalizeMemory(item) {
+      if (typeof item === "string") {
+        return { text: item, furniture: "ローテーブル", photo: null };
+      }
+      return {
+        text: item.text || "",
+        furniture: item.furniture || "ローテーブル",
+        photo: item.photo || null
+      };
+    }
+
+    function saveMemoriesToStorage() {
+      try {
+        localStorage.setItem("memories", JSON.stringify(memories));
+      } catch {
+        alert("写真容量が大きいため保存できませんでした。別の写真でお試しください。");
+      }
+    }
+
+    function saveOwnedFurnitureToStorage() {
+      localStorage.setItem("ownedFurniture", JSON.stringify(ownedFurniture));
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&")
+        .replaceAll("<", "<")
+        .replaceAll(">", ">")
+        .replaceAll('"', "'")
+        .replaceAll("'", "'");
+    }
+
+    function getFallbackSvg(label) {
+      const svg = `
+        <svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+          <rect width="400" height="300" fill="#f3ede4"/>
+          <rect x="24" y="24" width="352" height="252" rx="16" fill="#ebe2d5" stroke="#d8cbb8" stroke-width="2" stroke-dasharray="6 6"/>
+          <text x="200" y="155" text-anchor="middle" fill="#6b5e51" font-family="sans-serif" font-size="18" font-weight="bold">${label}</text>
+        </svg>
+      `;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    // 家具カード画面を開く
+    function openScanScreen(scanKey) {
+      const preset = qrFurniturePresets[scanKey] || qrFurniturePresets.sofa;
+      currentScanFurniture = preset;
+      currentScanPhotoDataUrl = null;
+
+      scanFurnitureTitle.textContent = preset.name;
+      scanFurnitureImg.src = preset.file;
+      scanFurnitureImg.alt = preset.name;
+      scanFurnitureImg.onerror = () => {
+        scanFurnitureImg.onerror = null;
+        scanFurnitureImg.src = getFallbackSvg(preset.name);
+      };
+
+      scanMemoryInput.value = "";
+      scanPhotoInput.value = "";
+      scanPhotoPreview.src = "";
+      scanPhotoPreviewWrap.classList.add("hidden");
+
+      switchView("scan");
+      setTimeout(() => scanMemoryInput.focus(), 150);
+    }
+
+    // 写真を読み込んで縮小データURL化
+    function readPhotoAsDataUrl(file, callback) {
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSize = 800;
+          let { width, height } = img;
+          if (width > maxSize || height > maxSize) {
+            if (width > height) {
+              height = Math.round((height * maxSize) / width);
+              width = maxSize;
+            } else {
+              width = Math.round((width * maxSize) / height);
+              height = maxSize;
+            }
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          callback(canvas.toDataURL("image/jpeg", 0.82));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    scanPhotoInput.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      readPhotoAsDataUrl(file, (dataUrl) => {
+        currentScanPhotoDataUrl = dataUrl;
+        scanPhotoPreview.src = dataUrl;
+        scanPhotoPreviewWrap.classList.remove("hidden");
+      });
+    });
+
+    clearScanPhotoBtn.addEventListener("click", () => {
+      currentScanPhotoDataUrl = null;
+      scanPhotoInput.value = "";
+      scanPhotoPreview.src = "";
+      scanPhotoPreviewWrap.classList.add("hidden");
+    });
+
+    backToHomeFromScanBtn.addEventListener("click", () => {
+      switchView("home");
+    });
+
+    // 「記録する」を押したら保存して家全体の画面へ遷移
+    scanRecordSubmitBtn.addEventListener("click", () => {
+      const text = scanMemoryInput.value.trim();
+      if (!text && !currentScanPhotoDataUrl) {
+        alert("思い出の文章か写真を入れてください。");
+        return;
+      }
+
+      const newEntry = {
+        text: text || `${currentScanFurniture.name}の思い出写真`,
+        furniture: currentScanFurniture.name,
+        photo: currentScanPhotoDataUrl
+      };
+
+      memories.push(newEntry);
+      saveMemoriesToStorage();
+
+      // 家全体の画面（#homeView）へ切り替え、該当家具の吹き出しを表示
+      switchView("home");
+      bubbleLayer.innerHTML = "";
+      createBubble(newEntry);
+    });
+
+    function renderCatalog() {
+      if (!furnitureGridEl) return;
+      furnitureGridEl.innerHTML = "";
+
+      catalogItems.forEach((item) => {
+        const isSelected = item.count > 0;
+        const card = document.createElement("div");
+        card.className = `bg-white rounded-2xl overflow-hidden furniture-card-shadow border transition-all duration-150 flex flex-col ${
+          isSelected ? "border-[#8e9b7d] ring-2 ring-[#8e9b7d]/25" : "border-[#e5dac7]"
+        }`;
+
+        card.innerHTML = `
+          <div class="relative aspect-[4/3] bg-[#f5f0e8] overflow-hidden group">
+            <img
+              src="${escapeHtml(item.file)}"
+              alt="${escapeHtml(item.name)}"
+              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+              onerror="this.onerror=null; this.src='${getFallbackSvg(escapeHtml(item.name))}';"
+            />
+            ${
+              isSelected
+                ? `<span class="absolute top-2.5 right-2.5 px-2.5 py-0.5 rounded-full bg-[#8e9b7d] text-white text-xs font-bold">
+                    ×${item.count}
+                  </span>`
+                : ""
+            }
+          </div>
+
+          <div class="p-4 flex-1 flex flex-col items-center text-center">
+            <h3 class="w-full text-center font-bold text-base text-[#514b43] m-0">
+              ${escapeHtml(item.name)}
+            </h3>
+
+            <div class="mt-3 flex items-center justify-center gap-3">
+              <button
+                type="button"
+                data-action="dec"
+                data-id="${item.id}"
+                aria-label="${escapeHtml(item.name)}を減らす"
+                class="m-0 w-10 h-10 rounded-full border border-[#d8c8ad] bg-[#faf7f2] text-[#514b43] text-xl font-bold flex items-center justify-center hover:bg-[#efe5d4] active:scale-95 disabled:opacity-35 disabled:pointer-events-none transition"
+                ${item.count === 0 ? "disabled" : ""}
+              >
+                −
+              </button>
+
+              <span class="w-10 text-center text-lg font-bold tabular-nums ${
+                isSelected ? "text-[#8e9b7d]" : "text-[#898174]"
+              }">
+                ${item.count}
+              </span>
+
+              <button
+                type="button"
+                data-action="inc"
+                data-id="${item.id}"
+                aria-label="${escapeHtml(item.name)}を増やす"
+                class="m-0 w-10 h-10 rounded-full bg-[#8e9b7d] text-white text-xl font-bold flex items-center justify-center hover:opacity-90 active:scale-95 transition"
+              >
+                ＋
+              </button>
+            </div>
+          </div>
+        `;
+
+        furnitureGridEl.appendChild(card);
+      });
+
+      updateCatalogSummary();
+    }
+
+    function updateCatalogSummary() {
+      const selected = catalogItems.filter((i) => i.count > 0);
+      const total = selected.reduce((sum, i) => sum + i.count, 0);
+      totalCountEl.textContent = total;
+
+      summaryTagsEl.innerHTML = selected
+        .map(
+          (i) =>
+            `<span class="px-2 py-0.5 rounded-md bg-[#f4efe8] border border-[#e3dbd0]">${escapeHtml(i.name)} ×${i.count}</span>`
+        )
+        .join("");
+    }
+
+    function renderOwnedFurniture() {
+      placedFurnitureLayer.innerHTML = "";
+      ownedFurnitureList.innerHTML = "";
+
+      if (ownedFurniture.length === 0) {
+        ownedFurnitureList.innerHTML = `<p class="hint">まだ家具がありません。家具を選んで「家に届ける」から追加してみましょう。</p>`;
+        return;
+      }
+
+      ownedFurniture.forEach((item, index) => {
+        const baseCoord = furnitureCoords[item.name] || { left: 50, top: 50 };
+        const offsetX = ((index % 3) - 1) * 4;
+        const offsetY = (Math.floor(index / 3) % 2) * 4;
+        const left = Math.min(Math.max(baseCoord.left + offsetX, 16), 84);
+        const top = Math.min(Math.max(baseCoord.top + offsetY, 16), 86);
+
+        const badge = document.createElement("div");
+        badge.className = "placed-item";
+        badge.style.left = `${left}%`;
+        badge.style.top = `${top}%`;
+        badge.innerHTML = `
+          <span class="placed-swatch" style="background:${escapeHtml(item.color)};"></span>
+          <span>${escapeHtml(item.name)}</span>
+        `;
+        placedFurnitureLayer.appendChild(badge);
+
+        const card = document.createElement("div");
+        card.className = "owned-card";
+        card.innerHTML = `
+          <div class="owned-info">
+            <span class="owned-swatch" style="background:${escapeHtml(item.color)};"></span>
+            <div>
+              <div><strong>${escapeHtml(item.name)}</strong></div>
+              <div style="font-size:11px; color:#898174;">${escapeHtml(item.colorName)}</div>
+            </div>
+          </div>
+          <button type="button" class="remove-furniture-btn">片付ける</button>
+        `;
+
+        card.querySelector(".remove-furniture-btn").addEventListener("click", () => {
+          ownedFurniture.splice(index, 1);
+          saveOwnedFurnitureToStorage();
+          renderOwnedFurniture();
+        });
+
+        ownedFurnitureList.appendChild(card);
+      });
+    }
+
+    function createBubble(memoryObj, customPos = null) {
+      const normalized = normalizeMemory(memoryObj);
+      const defaultPos = { left: 50, top: 48 };
+      const coord = customPos || furnitureCoords[normalized.furniture] || defaultPos;
+
+      const safeLeft = Math.min(Math.max(coord.left, 26), 74);
+      const safeTop = Math.max(coord.top, 22);
+
+      const bubble = document.createElement("div");
+      bubble.className = "speech-bubble";
+      bubble.style.left = `${safeLeft}%`;
+      bubble.style.top = `${safeTop}%`;
+
+      const photoHtml = normalized.photo
+        ? `<img src="${normalized.photo}" alt="思い出の写真" class="bubble-photo" />`
+        : "";
+
+      bubble.innerHTML = `
+        <span class="bubble-tag">${escapeHtml(normalized.furniture)}</span>
+        <div>${escapeHtml(normalized.text)}</div>
+        ${photoHtml}
+      `;
+
+      bubbleLayer.appendChild(bubble);
+    }
+
+    function showRandomBubble() {
+      bubbleLayer.innerHTML = "";
+
+      if (memories.length === 0) {
+        createBubble({ text: "まだ思い出がありません。", furniture: "ローテーブル", photo: null });
+        return;
+      }
+
+      const randomIndex = Math.floor(Math.random() * memories.length);
+      createBubble(memories[randomIndex]);
+    }
+
+    function switchView(viewName) {
+      homeView.classList.add("hidden");
+      scanView.classList.add("hidden");
+      buildView.classList.add("hidden");
+      listView.classList.add("hidden");
+      buildSummaryBar.classList.add("hidden");
+
+      navHomeBtn.classList.remove("active");
+      navBuildBtn.classList.remove("active");
+      navListBtn.classList.remove("active");
+
+      if (viewName === "scan") {
+        scanView.classList.remove("hidden");
+      } else if (viewName === "build") {
+        buildView.classList.remove("hidden");
+        buildSummaryBar.classList.remove("hidden");
+        navBuildBtn.classList.add("active");
+        renderCatalog();
+        renderOwnedFurniture();
+      } else if (viewName === "list") {
+        listView.classList.remove("hidden");
+        navListBtn.classList.add("active");
+        renderMemoryList();
+      } else {
+        homeView.classList.remove("hidden");
+        navHomeBtn.classList.add("active");
+      }
+    }
+
+    function renderMemoryList() {
+      memoryListContainer.innerHTML = "";
+
+      if (memories.length === 0) {
+        memoryListContainer.innerHTML = `<p class="hint">まだ思い出が記録されていません。</p>`;
+        return;
+      }
+
+      const availableNames = Array.from(
+        new Set([
+          ...ownedFurniture.map((f) => f.name),
+          ...memories.map((m) => normalizeMemory(m).furniture),
+          "ソファ",
+          "ローテーブル",
+          "テレビ台"
+        ])
+      );
+
+      memories.forEach((item, index) => {
+        const normalized = normalizeMemory(item);
+        const card = document.createElement("div");
+        card.className = "memory-card";
+
+        const optionsHtml = availableNames
+          .map(
+            (name) =>
+              `<option value="${escapeHtml(name)}" ${normalized.furniture === name ? "selected" : ""}>${escapeHtml(name)}</option>`
+          )
+          .join("");
+
+        const photoHtml = normalized.photo
+          ? `<img src="${normalized.photo}" alt="思い出の写真" class="memory-card-photo" />`
+          : "";
+
+        card.innerHTML = `
+          <div class="memory-card-top">
+            <span class="memory-card-label">思い出 #${index + 1}</span>
+            <select class="edit-select">${optionsHtml}</select>
+          </div>
+          ${photoHtml}
+          <textarea class="edit-textarea">${escapeHtml(normalized.text)}</textarea>
+          <div class="memory-card-actions">
+            <button type="button" class="update-btn">更新</button>
+            <button type="button" class="delete-btn">削除</button>
+          </div>
+        `;
+
+        const editSelect = card.querySelector(".edit-select");
+        const editTextarea = card.querySelector(".edit-textarea");
+        const updateBtn = card.querySelector(".update-btn");
+        const deleteBtn = card.querySelector(".delete-btn");
+
+        updateBtn.addEventListener("click", () => {
+          const updatedText = editTextarea.value.trim();
+          const updatedFurniture = editSelect.value;
+
+          if (updatedText === "") {
+            alert("思い出の文章を入力してください。");
+            return;
+          }
+
+          memories[index] = {
+            text: updatedText,
+            furniture: updatedFurniture,
+            photo: normalized.photo
+          };
+          saveMemoriesToStorage();
+          alert("思い出を更新しました！");
+          showRandomBubble();
+        });
+
+        deleteBtn.addEventListener("click", () => {
+          if (!confirm("この思い出を削除しますか？")) return;
+
+          memories.splice(index, 1);
+          saveMemoriesToStorage();
+          renderMemoryList();
+          showRandomBubble();
+        });
+
+        memoryListContainer.appendChild(card);
+      });
+    }
+
+    // URLパラメータ（?scan=sofa / lowtable / tv）でQR読み込み画面へ直接遷移
+    function applyScanFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const scanParam = (params.get("scan") || params.get("f") || params.get("furniture") || "").toLowerCase();
+
+      if (scanParam === "sofa" || scanParam === "ソファ") {
+        openScanScreen("sofa");
+      } else if (scanParam === "lowtable" || scanParam === "low table" || scanParam === "ローテーブル" || scanParam === "table") {
+        openScanScreen("lowtable");
+      } else if (scanParam === "tv" || scanParam === "テレビ台") {
+        openScanScreen("tv");
+      }
+    }
+
+    furnitureGridEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-action]");
+      if (!btn) return;
+      const id = Number(btn.dataset.id);
+      const action = btn.dataset.action;
+      const target = catalogItems.find((i) => i.id === id);
+      if (!target) return;
+
+      if (action === "inc") target.count += 1;
+      if (action === "dec" && target.count > 0) target.count -= 1;
+      renderCatalog();
+    });
+
+    resetBtn.addEventListener("click", () => {
+      catalogItems.forEach((i) => (i.count = 0));
+      renderCatalog();
+    });
+
+    colorChips.forEach((chip) => {
+      chip.addEventListener("click", () => {
+        colorChips.forEach((c) => c.classList.remove("active"));
+        chip.classList.add("active");
+        selectedColor = chip.dataset.color;
+        selectedColorName = chip.dataset.colorName;
+        selectedColorLabel.textContent = `選択中の色：${selectedColorName}`;
+      });
+    });
+
+    deliverFurnitureBtn.addEventListener("click", () => {
+      const selected = catalogItems.filter((i) => i.count > 0);
+      if (selected.length === 0) {
+        alert("「＋」ボタンで家具の数量を1以上にしてください。");
+        return;
+      }
+
+      selected.forEach((item) => {
+        for (let n = 0; n < item.count; n += 1) {
+          ownedFurniture.push({
+            name: item.roomName,
+            color: selectedColor,
+            colorName: selectedColorName
+          });
+        }
+        item.count = 0;
+      });
+
+      saveOwnedFurnitureToStorage();
+      renderCatalog();
+      renderOwnedFurniture();
+      alert(`「${selectedColorName}」の家具が家に届きました！`);
+    });
+
+    navHomeBtn.addEventListener("click", () => switchView("home"));
+    navBuildBtn.addEventListener("click", () => switchView("build"));
+    navListBtn.addEventListener("click", () => switchView("list"));
+
+    hotspots.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const furnitureName = btn.dataset.furniture;
+        const matched = memories.filter((m) => normalizeMemory(m).furniture === furnitureName);
+        const targetList = matched.length > 0 ? matched : memories;
+        const chosen = targetList[Math.floor(Math.random() * targetList.length)];
+
+        bubbleLayer.innerHTML = "";
+        createBubble({
+          text: normalizeMemory(chosen).text,
+          furniture: furnitureName,
+          photo: normalizeMemory(chosen).photo
+        });
+      });
+    });
+
+    randomButton.addEventListener("click", () => {
+      showRandomBubble();
+    });
+
+    // 「思い出を記録する」ボタンはまずソファのカード画面を開く（必要に応じて他の家具ボタンから切替可能）
+    recordJumpBtn.addEventListener("click", () => {
+      openScanScreen("sofa");
+    });
+
+    // ホーム画面下部の3家具ボタン
+    document.querySelectorAll(".furniture-jump-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        openScanScreen(btn.dataset.scanKey);
+      });
+    });
+
+    // 初期表示
+    renderOwnedFurniture();
+    showRandomBubble();
+    applyScanFromUrl();
+  </script>
 </body>
 </html>
